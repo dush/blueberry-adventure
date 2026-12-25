@@ -16,7 +16,8 @@ async function thorough() {
   await d.use('pig', 'river'); await d.do('take', 'rocks'); for (const i of ['bacon', 'jug', 'gun', 'skillet', 'meal']) await d.use(i, 'canoe3');
   await d.use('sack_rocks', 'river'); await d.expect('f.dragged', null); await d.do('use', 'canoe3'); await d.expect('f.phase', 'escape');
   await d.do(null, 'tocabin'); await d.do('use', 'door'); await d.use('sack_rocks', 'blood'); await d.expect('f.dragged'); await d.expect('scene', 'river'); await d.shot('10-dragged');
-  await d.do('take', 'canoe3'); await d.do(null, 'tocabin'); await d.mix('saw_greased', 'meal'); await d.use('meal_ripped', 'lakepath'); await d.expect('f.trail'); await d.use('whetstone', 'lakepath');
+  await d.do('take', 'canoe3'); await d.do(null, 'tocabin'); await d.do('use', 'door'); await d.expect('scene', 'cabin'); await d.expect('f.axeCorner');
+  await d.mix('saw_greased', 'meal'); await d.do('use', 'door'); await d.use('meal_ripped', 'lakepath'); await d.expect('f.trail'); await d.use('whetstone', 'lakepath');
   await d.do('push', 'piece'); await d.do('push', 'scuff'); await d.expect('f.swept'); await d.shot('11-yard-done');
   await d.do(null, 'toriver'); await d.use('meal', 'canoe3'); await d.verb('use'); await d.click('canoe3');
   await d.page.waitForSelector('#again', { timeout: 60000 }); await d.shot('13-end'); const t = await d.page.textContent('#card'); if (!t.includes('3 of 3')) throw new Error(t);

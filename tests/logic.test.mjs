@@ -43,6 +43,15 @@ test('the pig and the rocks only fit through the door, so the axe cannot be left
   }
 });
 
+test('the meal sack can be ripped in every place, with or without the axe in the corner', async () => {
+  for (const scene of ['cabin', 'yard', 'river']) for (const axeCorner of [false, true]) for (const pair of [['saw_greased', 'meal'], ['meal', 'saw_greased']]) {
+    const g = bot(3); g.begin(false); await settle(g); Object.assign(g.s, { scene, inv: ['saw_greased', 'meal'] }); Object.assign(g.f, { phase: 'escape', axeCorner });
+    g.select('use', pair[0]); g.onItem(pair[1]); await settle(g); assert.deepEqual(g.s.inv, ['saw_greased', 'meal_ripped'], `${scene}, axe in corner: ${axeCorner}`);
+  }
+  const g = bot(3); g.begin(false); await settle(g); g.s.inv = ['saw_greased']; Object.assign(g.f, { phase: 'escape', supplies: true, axeCorner: true });
+  g.interact(cabin.hotspots.find(h => h.id === 'meal'), 'use', 'saw_greased'); await settle(g); assert.deepEqual(g.s.inv, ['saw_greased', 'meal_ripped']); assert.ok(g.f.mealTaken);
+});
+
 test('200 random players all finish; hints and reloads never break them', async () => {
   const counts = [], lines = new Set(), verbs = ['look', 'take', 'use', 'open', 'close', 'push', 'talk', 'give'];
   for (let seed = 1; seed <= 200; seed++) {

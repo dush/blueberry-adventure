@@ -1,4 +1,4 @@
-const rip = async g => { if (g.f.trail) return 'It’s mended, and it’s going to stay mended.'; if (g.f.phase !== 'escape') return 'Pap would skin me.'; if (g.s.scene === 'cabin') await g.huck('I’ll carry it outside first, then I’ll nick it.'); if (g.s.scene === 'cabin') return; g.sfx('saw', .6); g.swap('meal', 'meal_ripped'); return 'I ripped a hole in the bottom of it with the saw. It’s sifting out already.'; };
+const rip = async g => { if (g.f.trail) return 'It’s mended, and it’s going to stay mended.'; if (g.f.phase !== 'escape') return 'Pap would skin me.'; g.sfx('saw', .6); g.swap('meal', 'meal_ripped'); return 'I ripped a hole in the bottom of it with the saw. It’s sifting out already.'; };
 const grease = async g => { g.drop('rind'); g.swap('saw', 'saw_greased'); g.sfx('rustle', .5); return 'I greased her up. She’ll go sweet as anything now.'; };
 const hairOn = async g => { g.drop('hair'); g.swap('axe_blood', 'axe_done'); return 'I stuck the hair on the back side of the axe. That’s real artistic.'; };
 
