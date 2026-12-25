@@ -1,0 +1,18 @@
+{
+  "name": "huckleberry-adventure",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "art": "python3 tools/art/build.py",
+    "dev": "node tools/build.mjs --serve",
+    "build": "node tools/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "playtest": "npm run build && node tests/playthrough.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/pixelify-sans": "^6.0.0",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.1"
+  }
+}

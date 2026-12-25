@@ -1,0 +1,50 @@
+@font-face { font-family: Pixelify; src: url(./assets/pixelify-sans-latin-400-normal.woff2) format('woff2'); }
+:root { --ink: #15100f; --bark: #2b1f1b; --bark2: #3d2c24; --straw: #e9cf8e; --bone: #f3ead2; --dim: #b39a72; --red: #c4553c; }
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; background: var(--ink); color: var(--bone); font-family: Pixelify, ui-monospace, monospace; overflow: hidden; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+body { display: grid; place-items: center; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; border-radius: 0; }
+button:focus-visible { outline: 2px solid var(--straw); outline-offset: -2px; }
+#game { position: relative; width: calc(320 * var(--s)); }
+#stage { position: relative; height: calc(140 * var(--s)); overflow: hidden; cursor: crosshair; background: #000; }
+#stage.hot { cursor: pointer; } .busy #stage { cursor: default; }
+#view { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+#speech, #caption { position: absolute; transform: translateX(-50%); text-align: center; pointer-events: none; font-size: max(15px, calc(6.6 * var(--s))); line-height: 1.12; text-wrap: balance; width: max-content; max-width: 61%; text-shadow: 0 0 3px #000, 2px 0 #0b0708, -2px 0 #0b0708, 0 2px #0b0708, 0 -2px #0b0708, 2px 2px #0b0708, -2px 2px #0b0708, 2px -2px #0b0708, -2px -2px #0b0708; }
+#caption { left: 50%; top: 50%; transform: translate(-50%, -50%); max-width: 82%; white-space: pre-line; color: var(--bone); line-height: 1.35; }
+#panel { position: relative; height: calc(62 * var(--s)); display: grid; grid-template: calc(11 * var(--s)) 1fr / 44% 1fr; background: var(--bark); border-top: calc(1 * var(--s)) solid #6e4a30; font-size: max(13px, calc(6.4 * var(--s))); }
+#line { grid-column: 1 / -1; display: flex; align-items: center; background: var(--ink); }
+#sentence { flex: 1; text-align: center; color: var(--straw); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#line button { padding: 0 calc(5 * var(--s)); height: 100%; min-width: calc(48 * var(--s)); color: var(--dim); }
+#line button:hover, #line button.on { color: var(--bone); }
+#verbs { display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: calc(1.5 * var(--s)); gap: calc(1 * var(--s)); }
+.verb { background: var(--bark2); color: var(--straw); line-height: 1; white-space: nowrap; }
+.verb:hover { background: #523a2d; color: #fff; } .verb.hint { color: #fff; box-shadow: inset 0 calc(-1 * var(--s)) var(--dim); } .verb.on { background: var(--straw); color: var(--ink); }
+#bag { display: flex; padding: calc(1.5 * var(--s)); gap: calc(1 * var(--s)); min-width: 0; }
+#bag > button { width: calc(9 * var(--s)); background: var(--bark2); color: var(--straw); }
+#items { flex: 1; display: grid; grid-template: repeat(2, 1fr) / repeat(5, 1fr); gap: calc(1 * var(--s)); background: linear-gradient(#1d1513, #241a17); min-width: 0; }
+.item { display: grid; place-items: center; min-width: 0; min-height: 0; } .item:hover { background: #46332a; } .item.on { background: var(--straw); }
+.item canvas { width: calc(28 * var(--s)); height: calc(22 * var(--s)); max-width: 100%; max-height: 100%; object-fit: contain; image-rendering: pixelated; }
+.item.fresh canvas { animation: got .5s steps(5); } @keyframes got { 0% { transform: translateY(-60%) scale(1.4); } }
+.titled #panel { visibility: hidden; }
+.busy #verbs, .busy #bag { opacity: .45; }
+#choices { position: absolute; inset: 0; background: var(--bark); display: flex; flex-direction: column; justify-content: center; padding: calc(2 * var(--s)) calc(8 * var(--s)); }
+.choice { flex: 1; max-height: calc(16 * var(--s)); text-align: left; color: var(--straw); line-height: 1.1; padding: 0 calc(4 * var(--s)); } .choice:hover, .choice:focus-visible { color: #fff; background: #523a2d; }
+#labels { position: absolute; inset: 0; pointer-events: none; }
+.spot { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; background: rgba(21, 16, 15, .86); color: var(--straw); padding: .1em .45em .2em; font-size: max(11px, calc(5 * var(--s))); white-space: nowrap; line-height: 1.15; } .spot:hover { background: var(--straw); color: var(--ink); }
+#overlay { position: absolute; inset: 0; display: flex; align-items: center; background: linear-gradient(90deg, rgba(10, 8, 14, .82) 38%, rgba(10, 8, 14, .1)); font-size: max(14px, calc(7 * var(--s))); }
+#overlay.solid { background: rgba(13, 10, 12, .93); }
+#card { padding: calc(6 * var(--s)) calc(14 * var(--s)); max-width: calc(230 * var(--s)); max-height: 100%; overflow: auto; }
+#card h1 { font-size: max(30px, calc(20 * var(--s))); font-weight: 400; line-height: .95; color: var(--straw); margin-bottom: calc(5 * var(--s)); }
+#card h2 { font-size: max(20px, calc(12 * var(--s))); font-weight: 400; color: var(--straw); margin-bottom: calc(3 * var(--s)); }
+#card p { line-height: 1.3; margin-bottom: calc(5 * var(--s)); }
+#card .go { display: block; min-height: calc(13 * var(--s)); padding: calc(1.5 * var(--s)) 0; color: var(--bone); text-align: left; } #card .go:hover, #card .go:focus-visible { color: var(--straw); }
+#card .go::before { content: '▸ '; color: var(--red); }
+.tall #game { height: 100%; display: flex; flex-direction: column; }
+.tall #stage { flex: none; margin-top: max(0px, 6vh); }
+.tall #panel { flex: 1; height: auto; grid-template: 44px minmax(150px, 200px) minmax(150px, 1fr) / 1fr; font-size: 17px; }
+.tall #line button { min-width: 104px; }
+.tall #verbs { gap: 5px; padding: 6px; } .tall #bag { padding: 6px; align-items: flex-start; } .tall #items { grid-template: repeat(2, 64px) / repeat(5, 1fr); } .tall .item canvas { width: 56px; height: 44px; }
+.tall #bag > button { width: 40px; height: 128px; } .tall .choice { max-height: 74px; } .tall #choices { padding: 12px; }
+.tall #overlay { background: linear-gradient(rgba(10, 8, 14, .25), rgba(10, 8, 14, .9) 45%); align-items: end; padding-bottom: 8vh; }
+@media (prefers-reduced-motion: reduce) { .item.fresh canvas { animation: none; } }

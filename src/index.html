@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#15100f">
+<title>Huckleberry Finn: a point-and-click adventure</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<main id="game">
+  <div id="stage">
+    <canvas id="view" width="320" height="140" role="img" aria-label="The current scene. Press Space to list everything you can interact with."></canvas>
+    <div id="labels"></div>
+    <p id="speech" aria-live="polite" hidden></p>
+    <p id="caption" aria-live="polite" hidden></p>
+  </div>
+  <section id="panel" aria-label="Controls">
+    <div id="line"><button id="spots" title="Show everything you can use (Space)">Show spots</button><p id="sentence"></p><button id="menu">Menu</button></div>
+    <div id="verbs"></div>
+    <div id="bag"><button id="prev" aria-label="Earlier items" hidden>◂</button><div id="items"></div><button id="next" aria-label="More items" hidden>▸</button></div>
+    <div id="choices" hidden></div>
+  </section>
+  <div id="overlay"><div id="card"></div></div>
+</main>
+<script>/*JS*/</script>
+</body>
+</html>
