@@ -1,9 +1,9 @@
 """Render every scene to src/assets: <scene>_bg.png, <scene>_sheet.png and atlas.json."""
 import json, os, sys, importlib, zlib
 from paint import *
-import people, icons
+import people, icons, icons2
 OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'assets'); os.makedirs(OUT, exist_ok=True)
-SCENES = ['cabin', 'yard', 'river']
+SCENES = ['cabin', 'yard', 'river', 'shore', 'woods', 'cavern', 'float', 'loftus']
 atlas = {}
 
 def pack(name, items, pal, width):
@@ -34,14 +34,13 @@ for n in SCENES:
     finish(bg, bm, pal).convert('RGB').quantize(palette=pal, dither=Image.NONE).save(f'{OUT}/{n}_bg.png', optimize=True)
     pack(n, spr, pal, 324); print(n, len(spr))
 if not only or 'people' in only:
-    al = {}
-    for who, d in (('huck', people.HUCK), ('pap', people.PAP)):
-        al[who] = {k: (*reduce(f(), 60), people.AX, people.AY) for k, f in d.items()}
-    pal = palette_of([(i, m) for d in al.values() for i, m, *_ in d.values()], 72)
-    for who, d in al.items(): pack(who, d, pal, 320); print(who, len(d))
+    for group in ((('huck', people.HUCK), ('pap', people.PAP)), (('jim', people.JIM), ('girl', people.GIRL), ('loftus_p', people.LOFTUS))):
+        al = {who: {k: (*reduce(f(), 60), people.AX, people.AY) for k, f in d.items()} for who, d in group}
+        pal = palette_of([(i, m) for d in al.values() for i, m, *_ in d.values()], 88)
+        for who, d in al.items(): pack(who, d, pal, 320); print(who, len(d))
 if not only or 'icons' in only:
     it = {}
-    for k, f in icons.ICONS.items():
+    for k, f in {**icons.ICONS, **icons2.ICONS}.items():
         L = Layer(28, 22, seed=5); f(L); it[k] = (*reduce(L), 0, 0)
-    pack('icons', it, palette_of([(i, m) for i, m, *_ in it.values()], 96), 200); print('icons', len(it))
+    pack('icons', it, palette_of([(i, m) for i, m, *_ in it.values()], 128), 240); print('icons', len(it))
 json.dump(atlas, open(f'{OUT}/atlas.json', 'w'), separators=(',', ':'))

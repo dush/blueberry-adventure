@@ -1,3 +1,4 @@
+import { islandHint } from './island-plan.js';
 // What still has to be done before Huck can leave, in a sensible order.
 // The same list drives the Think button and the canoe's "not yet" answer.
 const L = f => f.load || {};
@@ -21,6 +22,7 @@ export const touches = f => [f.hair, f.whetLake, f.load?.skillet].filter(Boolean
 
 export function hint(g) {
   const f = g.f, h = (id, ...lines) => ({ id, lines });
+  if (/^(i_|town)/.test(f.phase)) return islandHint(g, h);
   if (f.phase === 'locked') {
     if (!f.sawFound) return h('saw', 'I’ve hunted this place over a hundred times. Low down, that is. I never looked high up.', 'There’s something in the rafters. I’d need to stand on something to get it.', 'I can move the chair, and then pick up that thing in the rafters.');
     if (!f.blanket) return h('blanket', 'If I’m to saw, it better be someplace that don’t show.', 'There’s that horse-blanket behind the table. I could open it up and look at the logs.');

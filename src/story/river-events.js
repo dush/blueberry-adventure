@@ -1,4 +1,5 @@
 import { touches } from './plan.js';
+import { islandStart } from './island-events.js';
 
 export async function papAtRiver(g) {
   const f = g.f; g.place('pap', 2, 122, 'r'); await g.walk('pap', 104, 124, 'r'); g.actors.huck.dir = 'l';
@@ -30,6 +31,6 @@ export async function ending(g) {
   await g.fade(0, 1200); g.sfx('oar'); await g.huck('What’s that? Oars, working in rowlocks.'); g.sfx('oar'); await g.huck('There’s one man in it. It’s Pap! And sober, too, by the way he lays his oars.');
   g.sfx('oar'); await g.huck('He went by so close I could have reached out the gun and touched him.'); await g.pause(1500);
   await g.huck('They’ll follow that sackful of rocks to the shore, and then drag the river for me. And they’ll follow that meal track to the lake, to find the robbers that killed me.', 'They won’t ever hunt the river for anything but my dead carcass.', ['It’s plain, but it’ll serve. I do wish I’d put in a fancy touch.', 'And one fancy touch, too. Tom Sawyer would say it was a start.', 'And two fancy touches. Tom Sawyer couldn’t hardly do better.', 'And every last fancy touch. Nobody could spread himself like Tom Sawyer in such a thing as that. But I come close.'][n], 'I can stop anywhere I want to. Jackson’s Island is good enough for me.');
-  await g.fade(1, 1400); g.skiffDraw = null; g.boatX = null; f.done = true; g.clearSave(); g.epoch++; g.running = false; g.onEnd?.(n, f);
+  await g.fade(1, 1400); g.skiffDraw = null; g.boatX = null; f.done = true; g.epoch++; g.running = false; g.store(islandStart(f)); g.onEnd?.({ act: 1, n, f });
   await new Promise(() => {});
 }

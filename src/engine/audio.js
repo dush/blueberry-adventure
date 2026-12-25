@@ -25,6 +25,11 @@ const DEF = {
   creak: [.8, (t) => Math.sin(t * 900 + 14 * Math.sin(t * 34)) * (Math.sin(t * 210) > .3 ? 1 : 0) * Math.sin(t / .8 * Math.PI) * .16],
   take: [.14, (t) => Math.sin(t * (2400 + t * 9000)) * Math.exp(-t * 30) * .22],
   pig: [.6, (t) => ((t * (420 + 260 * Math.sin(t * 9)) % 1) - .5) * Math.sin(t / .6 * Math.PI) * .4],
+  boom: [2.2, (t, s) => lp(s, 'a', N(), .03) * 5 * Math.exp(-t * 2.4) + Math.sin(t * 260 * Math.exp(-t * 5)) * Math.exp(-t * 7) * .6],
+  thunder: [3, (t, s) => lp(s, 'a', N(), .035) * 5 * (Math.exp(-t * 5) + .6 * Math.exp(-Math.abs(t - .9) * 3) + .4 * Math.exp(-Math.abs(t - 1.8) * 3)) * .7],
+  rattle: [1.1, (t) => N() * .28 * (Math.sin(t * 330) > .2 ? 1 : 0) * Math.sin(t / 1.1 * Math.PI)],
+  snap: [.12, (t) => N() * Math.exp(-t * 60) * .8],
+  squeak: [.25, (t) => Math.sin(t * (9000 + 3000 * Math.sin(t * 60))) * Math.sin(t / .25 * Math.PI) * .12],
   rustle: [.5, (t, s) => (N() - lp(s, 'a', N(), .4)) * .25 * Math.sin(t / .5 * Math.PI) * (.5 + .5 * Math.sin(t * 60))],
 };
 
@@ -48,8 +53,8 @@ export function ambience(k) {
   kind = k; if (!ac) return;
   if (amb) { const o = amb; o.g.gain.setTargetAtTime(0, ac.currentTime, .4); setTimeout(() => o.s.stop(), 2500); }
   const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
-  s.buffer = buf.noise; s.loop = true; f.type = 'lowpass'; f.frequency.value = k === 'river' ? 700 : 260; g.gain.value = 0;
-  g.gain.setTargetAtTime(k === 'river' ? .13 : .05, ac.currentTime, 1); s.connect(f).connect(g).connect(master); s.start(); amb = { s, g };
+  s.buffer = buf.noise; s.loop = true; f.type = 'lowpass'; f.frequency.value = { river: 700, rain: 2600 }[k] || 260; g.gain.value = 0;
+  g.gain.setTargetAtTime({ river: .13, rain: .3 }[k] || .05, ac.currentTime, 1); s.connect(f).connect(g).connect(master); s.start(); amb = { s, g };
 }
 function chirp() {
   const t = ac.currentTime + .05, o = ac.createOscillator(), g = ac.createGain(); g.gain.value = 0; o.connect(g).connect(master);
@@ -67,7 +72,7 @@ function music() {   // an unhurried pentatonic pickin' that wanders, then rests
   const G = [0, 2, 4, 7, 9, 12, 14, 16]; let bar = 0, at = 3;
   timer = setInterval(() => {
     if (document.hidden || ac.state !== 'running') return;
-    if (kind && Math.random() < (kind === 'night' ? .35 : .13)) chirp();
+    if (kind && kind !== 'rain' && Math.random() < (kind === 'night' ? .35 : .13)) chirp();
     if (!musicOn || kind === 'none') return;
     bar++; if (bar % 16 > 9) return;
     const t = ac.currentTime + .05, root = kind === 'night' ? 146.8 : 196, beat = .24;

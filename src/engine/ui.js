@@ -3,8 +3,8 @@ import { VERBS, W, H } from './game.js';
 import { sfx } from './audio.js';
 const $ = s => document.querySelector(s);
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
-const COLOR = { huck: '#ffe39a', pap: '#ff9d86', papout: '#ff9d86' };
-const VOICE = { papout: { x: 44, y: 96 } };
+const COLOR = { huck: '#ffe39a', pap: '#ff9d86', papout: '#ff9d86', jim: '#a9dcc0', loftus_p: '#dcb4e8', captain: '#d8dce6' };
+const VOICE = { papout: { x: 44, y: 96 }, captain: { x: 120, y: 84 } };
 const KEYS = { l: 'look', p: 'take', u: 'use', o: 'open', c: 'close', m: 'push', t: 'talk', g: 'give', h: 'think' };
 
 export class UI {
@@ -77,7 +77,7 @@ export class UI {
   hold(ms, clickOnly) { return new Promise(res => { const end = () => { clearTimeout(t); if (this.skip === end) this.skip = null; res(); }; const t = clickOnly ? 0 : setTimeout(end, ms / this.g.speed); this.skip = end; }); }
   async speech(g, a, who, text) {
     const b = $('#speech'), p = a || VOICE[who] || { x: 160, y: 60 }; b.textContent = text; b.style.color = COLOR[who] || '#fff'; b.hidden = false;
-    const half = Math.min(98, text.length * 2.4 / 2 + 6), tall = who.startsWith('pap') ? 64 : 53, low = a?.pose && /crouch|slump/.test(a.pose) ? 12 : 0;
+    const half = b.offsetWidth / $('#view').getBoundingClientRect().width * W / 2 + 3, tall = { huck: 53, loftus_p: 48 }[who] || 64, low = /crouch|slump|sit/.test(a?.pose) ? (who === 'huck' ? 12 : 22) : /lying/.test(a?.pose) ? 44 : 0;
     b.style.left = Math.max(half, Math.min(W - half, p.x)) / W * 100 + '%'; b.style.bottom = Math.max(4, Math.min(118, H - (p.y - tall + low))) / H * 100 + '%';
     const over = b.getBoundingClientRect().top - $('#view').getBoundingClientRect().top; if (over < 2) b.style.bottom = `calc(${b.style.bottom} - ${2 - over}px)`;
     await this.hold((900 + text.length * 52) * (this.textMode === 'slow' ? 1.6 : 1), this.textMode === 'click'); b.hidden = true;

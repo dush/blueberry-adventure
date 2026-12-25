@@ -45,3 +45,34 @@ export async function actOne(d, hide = 'barrel') {
   await d.pick('minding the turnips'); await d.pick('tried to get in'); await d.expect('scene', 'river'); await d.shot('05-river');
   await d.do('take', 'canoe'); await d.do('push', 'canoe2'); await d.expect('f.canoe', 'hid'); await d.do('use', 'stake'); await d.pick('having a wash'); await d.pick('fell in'); await d.expect('f.phase', 'escape');
 }
+
+// Jackson's Island from waking up to slipping away. best: everything worth doing; otherwise wrong turns, a reload, bare minimum.
+export async function island(d, best) {
+  const act = async (verb, item) => { await d.verb(verb); await d.item(item); await d.idle(); };
+  await d.start('#act2'); await d.idle(); await d.shot('20-shore');
+  await d.do('take', 'limb'); if (!best) { await d.do('use', 'log'); await d.expect('f.phase', 'i_wake'); }
+  await d.use('limb', 'loaf'); await d.expect('f.miss'); await d.use('limb', 'point'); await d.expect('inv', ['loaf']); await act('open', 'loaf'); await d.expect('f.phase', 'i_ferry');
+  if (!best) { await d.do('use', 'log'); await d.expect('f.phase', 'i_ferry'); }
+  await d.do('close', 'willow'); await d.do('use', 'log'); await d.expect('f.phase', 'i_explore');
+  await d.do(null, 'towoods'); await d.do('look', 'ash'); await d.expect('f.phase', 'i_night'); await d.shot('21-woods');
+  await d.do('take', 'twigs'); await d.do('take', 'cone'); if (!best) { await d.use('cone', 'ash'); await d.expect('inv', ['cone']); }
+  await d.do('use', 'bush'); await d.use('cone', 'ash'); await d.shot('22-jim'); if (!best) await d.pick('Boo'); await d.pick('Feel of my hand'); await d.pick('wouldn’t tell'); await d.expect('f.phase', 'i_signs'); await d.shot('23-signs');
+  for (const h of ['birds', 'willow', 'camp']) await d.do('look', h);
+  await d.do('talk', 'jim'); await d.pick('big cavern'); await d.expect('f.phase', 'i_storm'); await d.shot('24-storm');
+  if (best) { await d.do('talk', 'jim'); await d.pick('What kind'); await d.expect('f.fortune'); }
+  await d.do('use', 'huckbed'); await d.expect('scene', 'float'); if (!best) { await d.do('take', 'dress'); await d.expect('inv', []); await d.do('use', 'window'); await d.expect('scene', 'float'); }
+  await d.do('talk', 'jim'); await d.expect('f.rags'); await d.shot('25-float'); for (const h of ['quilt', 'dress', 'bonnet', 'coat', 'lantern', 'knife', ...(best ? ['leg', 'bow'] : [])]) await d.do('take', h);
+  await d.do('use', 'window'); await d.expect('scene', 'float'); await d.use('quilt', 'jim'); await d.do('use', 'window'); await d.expect('f.phase', 'i_truck'); await d.shot('26-truck');
+  await d.mix('knife', 'coat'); await d.expect('f.phase', 'i_snake'); await d.shot('27-snake'); await d.do('take', 'snake'); await d.expect('f.snake', 1); await d.do('take', 'stick'); await d.use('limb', 'snake'); await d.do('take', 'snake'); await d.use('snake', best ? 'mouth' : 'jimbed'); await d.expect('f.phase', 'i_bite'); await d.shot('28-bite');
+  if (!best) { await d.page.reload(); await d.page.waitForSelector('#continue'); await d.start('#continue'); await d.idle(); await d.expect('f.phase', 'i_bite'); }
+  await d.use('limb', 'mate'); await d.do('take', 'jug'); await d.use('jug', 'jim'); await d.use('knife', 'mate'); await d.use('meat', 'fire'); await d.use('rattles', 'jim'); await d.use('meat_done', 'jim');
+  await d.pick(best ? 'Tell him' : 'Never let on'); await d.expect('f.phase', 'i_dress'); if (!best) { await d.use('dress', 'huck'); await d.expect('f.dressOn', null); }
+  await d.mix('knife', 'dress'); await d.use('dress_short', 'huck'); await d.use('bonnet', 'huck'); await d.shot('29-knock'); await d.pick('Sarah'); await d.pick('Hookerville'); await d.expect('scene', 'loftus');
+  if (!best) { await d.do('use', 'door'); await d.expect('scene', 'loftus'); }
+  for (let i = 0; i < 4; i++) await d.do('talk', 'woman'); await d.shot('30-loftus'); await d.do('use', 'needle'); await d.pick(best ? 'Hold the needle' : 'Hold the thread'); await d.pick(best ? 'Sarah' : 'Mary');
+  await d.do('take', 'lead'); await d.use('lead', 'hole'); await d.pick(best ? 'tiptoe' : 'hive him'); await d.pick(best ? 'knees apart' : 'Clap'); if (!best) await d.pick('governor'); await d.pick('runaway');
+  if (!best) await d.pick('for’rard'); await d.pick('hind end'); await d.pick('for’rard'); await d.pick('north side'); await d.pick('whole fifteen'); await d.do('use', 'door'); await d.pick('George'); await d.expect('f.phase', 'i_decoy'); await d.shot('31-decoy');
+  if (!best) { await d.do('use', 'canoe'); await d.expect('scene', 'shore'); }
+  await d.do('take', 'limb'); await d.use('limb', 'camp'); await d.use('lantern', 'camp'); await d.expect('f.decoy'); await d.shot('32-fire'); await d.do('use', 'canoe'); await d.expect('f.phase', 'i_run'); await d.shot('33-run');
+  await d.do('use', 'jim'); if (!best) await d.pick('after you'); await d.pick('after us'); await d.do('close', 'fire'); await d.expect('f.fireOut'); await d.verb('use'); await d.click('mouth');
+}

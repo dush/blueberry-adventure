@@ -1,7 +1,7 @@
 # The Adventures of Huckleberry Finn
 
 A point-and-click adventure for the browser, after Mark Twain's novel (`docs/book.txt`).
-Scenes 6 and 7 of 34 are playable: Pap's cabin, and Huck's faked murder.
+Scenes 6 to 11 of 34 are playable: Pap's cabin and the faked murder, then Jackson's Island with Jim.
 
 ## Play
 Open `dist/index.html` in a browser. It is one file and works offline.
@@ -13,8 +13,8 @@ Open `dist/index.html` in a browser. It is one file and works offline.
 | `npm run dev` | Serve at http://127.0.0.1:5173 and rebuild on every reload |
 | `npm run build` | Write `dist/index.html` |
 | `npm run art` | Repaint all pictures into `src/assets` (Python, Pillow, NumPy) |
-| `npm test` | Check scene data and let 200 random players finish the game |
-| `npm run playtest` | Play the built game twice with real mouse clicks |
+| `npm test` | Check scene data and let 200 random players finish each chapter |
+| `npm run playtest` | Play each chapter twice with real mouse clicks |
 
 ## Where things are
 - `src/engine`: movement, verbs, inventory, saves, sound. Knows nothing about the story.
@@ -23,7 +23,7 @@ Open `dist/index.html` in a browser. It is one file and works offline.
 - `tools/art`: the painting code. Each scene has its own file with a background and movable pieces.
 
 To add a scene: paint it in `tools/art`, add it to `SCENES` in `tools/art/build.py`, describe it in
-`src/scenes`, and list both in `src/main.js`.
+`src/scenes`, and list it in `src/main.js` and `tests/bot.mjs`.
 
 ## Sources
 - Story and much of the dialogue: *Adventures of Huckleberry Finn* (public domain), adapted.

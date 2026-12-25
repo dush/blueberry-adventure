@@ -1,6 +1,6 @@
-// Two complete runs in different orders. They run at the same time.
+// Each chapter twice, in different orders. All runs go at the same time.
 // Usage: node tests/playthrough.mjs [screenshot-folder]
-import { open, actOne } from './driver.mjs';
+import { open, actOne, island } from './driver.mjs';
 const shots = process.argv[2];
 
 async function thorough() {
@@ -20,10 +20,9 @@ async function thorough() {
   await d.mix('saw_greased', 'meal'); await d.do('use', 'door'); await d.use('meal_ripped', 'lakepath'); await d.expect('f.trail'); await d.use('whetstone', 'lakepath');
   await d.do('push', 'piece'); await d.do('push', 'scuff'); await d.expect('f.swept'); await d.shot('11-yard-done');
   await d.do(null, 'toriver'); await d.use('meal', 'canoe3'); await d.verb('use'); await d.click('canoe3');
-  await d.page.waitForSelector('#again', { timeout: 60000 }); await d.shot('13-end'); const t = await d.page.textContent('#card'); if (!t.includes('3 of 3')) throw new Error(t);
-  if (await d.page.evaluate(() => __adv.game.hasSave())) throw new Error('finished game left a save behind');
-  await d.page.click('#again'); await d.speed(40); await d.idle(); await d.expect('inv', []); await d.expect('f.phase', 'locked');
-  if (d.errors.length) throw new Error(d.errors.join('\n')); await d.browser.close(); console.log('thorough run: finished, 3 of 3 touches, replay starts clean');
+  await d.page.waitForSelector('#onward', { timeout: 60000 }); await d.shot('13-end'); const t = await d.page.textContent('#card'); if (!t.includes('3 of 3')) throw new Error(t);
+  await d.start('#onward'); await d.idle(); await d.expect('scene', 'shore'); await d.expect('inv', []); await d.expect('f.touches1', 3); await d.do('take', 'limb'); await d.expect('inv', ['limb']);
+  if (d.errors.length) throw new Error(d.errors.join('\n')); await d.browser.close(); console.log('thorough run: finished, 3 of 3 touches, leads on to the island');
 }
 
 async function careless() {   // bare minimum, odd order, a reload in the middle, hints pressed throughout
@@ -37,9 +36,17 @@ async function careless() {   // bare minimum, odd order, a reload in the middle
   await d.use('pig', 'table'); await d.use('axe', 'pig'); await d.use('axe_blood', 'corner'); await d.use('sack_rocks', 'pig'); await d.do(null, 'tocabin'); await d.do('use', 'door');
   for (const i of ['pig', 'bacon', 'jug']) await d.do('take', i); await d.verb('think'); await d.idle(); await d.do('use', 'door'); await d.do(null, 'toriver'); await d.use('pig', 'river');
   for (const i of ['meal', 'bacon', 'jug', 'gun']) await d.use(i, 'canoe3'); await d.do('use', 'canoe3');
-  await d.page.waitForSelector('#again', { timeout: 60000 }); if (!(await d.page.textContent('#card')).includes('0 of 3')) throw new Error('tally');
+  await d.page.waitForSelector('#onward', { timeout: 60000 }); if (!(await d.page.textContent('#card')).includes('0 of 3')) throw new Error('tally');
   await d.browser.close(); console.log('careless run: finished after a reload, 0 of 3 touches');
 }
-const results = await Promise.allSettled([thorough(), careless()]);
+
+async function islandRun(best) {
+  const d = await open({ shots: best && shots }); await island(d, best);
+  await d.page.waitForSelector('#again', { timeout: 60000 }); await d.shot('39-end'); const t = await d.page.textContent('#card'); if (!t.includes(best ? '3 of 3' : '0 of 3')) throw new Error(t);
+  if (await d.page.evaluate(() => __adv.game.hasSave())) throw new Error('finished game left a save behind');
+  await d.start('#again'); await d.idle(); await d.expect('f.phase', 'i_wake'); await d.expect('inv', []);
+  if (d.errors.length) throw new Error(d.errors.join('\n')); await d.browser.close(); console.log(`island, ${best ? 'best' : 'careless'} run: finished, ${best ? 3 : 0} of 3, replay starts clean`);
+}
+const results = await Promise.allSettled([thorough(), careless(), islandRun(true), islandRun(false)]);
 for (const r of results) if (r.status === 'rejected') console.error(r.reason);
 process.exit(results.some(r => r.status === 'rejected') ? 1 : 0);

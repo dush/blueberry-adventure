@@ -4,23 +4,20 @@ import { UI } from './engine/ui.js';
 import { initAudio, setVolume, setMusic, ambience } from './engine/audio.js';
 import { items, combine, generic, self } from './story/items.js';
 import { hint } from './story/plan.js';
-import cabin from './scenes/cabin.js';
-import yard from './scenes/yard.js';
-import river, { moonlight } from './scenes/river.js';
+import cabin from './scenes/cabin.js'; import yard from './scenes/yard.js'; import river, { moonlight } from './scenes/river.js';
+import shore from './scenes/shore.js'; import woods from './scenes/woods.js'; import cavern from './scenes/cavern.js'; import float from './scenes/float.js'; import loftus from './scenes/loftus.js';
+import { islandStart } from './story/island-events.js'; import { touches2 } from './story/island-plan.js';
 import atlas from './assets/atlas.json';
-import cabin_bg from './assets/cabin_bg.png'; import cabin_sheet from './assets/cabin_sheet.png';
-import yard_bg from './assets/yard_bg.png'; import yard_sheet from './assets/yard_sheet.png';
-import river_bg from './assets/river_bg.png'; import river_sheet from './assets/river_sheet.png';
-import huck_sheet from './assets/huck_sheet.png'; import pap_sheet from './assets/pap_sheet.png'; import icons_sheet from './assets/icons_sheet.png';
+import pictures from './assets/*.png';     // every painted sheet, by file name (see tools/build.mjs)
 
 const $ = s => document.querySelector(s);
-const src = { cabin_bg, cabin_sheet, yard_bg, yard_sheet, river_bg, river_sheet, huck_sheet, pap_sheet, icons_sheet };
+const src = pictures;
 const images = Object.fromEntries(await_all(src));
 function await_all(o) { return Object.entries(o).map(([k, u]) => { const i = new Image(); i.src = u; return [k, i]; }); }
 
 Promise.all([...Object.values(images).map(i => i.decode()), document.fonts.load('16px Pixelify')]).then(() => {
   const ui = new UI();
-  const game = new Game({ scenes: { cabin, yard, river, self }, items, generic, combine, hint, atlas, images, ui, canvas: $('#view'), start: { scene: 'cabin', huck: { x: 150, y: 124, dir: 'f' } } });
+  const game = new Game({ skin: (a, f) => (a.who === 'huck' && f.girl ? 'girl' : a.who), scenes: { cabin, yard, river, shore, woods, cavern, float, loftus, self }, items, generic, combine, hint, atlas, images, ui, canvas: $('#view'), start: { scene: 'cabin', huck: { x: 150, y: 124, dir: 'f' } } });
   ui.attach(game);
   const opts = { sound: true, music: true, text: 'normal' };
   try { Object.assign(opts, JSON.parse(localStorage.getItem('huck-options'))); } catch { /* defaults */ }
@@ -39,8 +36,9 @@ Promise.all([...Object.values(images).map(i => i.decode()), document.fonts.load(
     ['o-text', `Text: ${{ normal: 'normal', slow: 'slow', click: 'wait for a click' }[opts.text]}`, () => { opts.text = { normal: 'slow', slow: 'click', click: 'normal' }[opts.text]; apply(); back('o-text'); }],
   ];
   const title = focus => {
-    game.running = false; document.body.classList.add('titled'); const saved = game.hasSave();
-    card('<h1>The Adventures of Huckleberry Finn</h1>', [...(saved ? [['continue', 'Continue', () => start(true)]] : []), ['new', saved ? 'Start over' : 'Start', () => start(false)], ...options(title)]);
+    game.running = false; document.body.classList.add('titled'); const saved = game.hasSave(); let asked = null;
+    const sure = (id, go) => { if (!saved || asked === id) return go(); asked = id; $('#' + id).textContent = 'Lose the saved game? Click again'; };
+    card('<h1>The Adventures of Huckleberry Finn</h1>', [...(saved ? [['continue', 'Continue', () => start(true)]] : []), ['new', saved ? 'Start over' : 'Start', () => sure('new', () => start(false))], ['act2', 'Start at Jackson’s Island', () => sure('act2', () => { game.store(islandStart()); start(true); })], ...options(title)]);
     if (typeof focus === 'string') $('#' + focus).focus();
   };
   const menu = focus => {
@@ -49,10 +47,11 @@ Promise.all([...Object.values(images).map(i => i.decode()), document.fonts.load(
     if (typeof focus === 'string') $('#' + focus).focus();
   };
   ui.onMenu = menu;
-  game.onEnd = (n, f) => {
+  game.onEnd = ({ act, n, f }) => {
     const li = (ok, yes, no) => `<br>${ok ? '★' : '☆'} ${ok ? yes : no}`;
     ui.reset(); ambience('none');
-    card(`<h2>Huck Finn is dead, to all appearances.</h2><p>Fancy touches: ${n} of 3${li(f.hair, 'His own hair on the axe', 'Something of his own on the axe')}${li(f.whetLake, 'Pap’s whetstone, dropped by the lake', 'A clue dropped on the robbers’ trail')}${li(f.load?.skillet, 'The cabin cleaned out, down to the skillet', 'The cabin cleaned out of everything worth a cent')}</p><p>Next: Jackson’s Island.</p>`, [['again', 'Play again', () => start(false)], ['quit', 'Title screen', () => title()]], true);
+    if (act === 1) card(`<h2>Huck Finn is dead, to all appearances.</h2><p>Fancy touches: ${n} of 3${li(f.hair, 'His own hair on the axe', 'Something of his own on the axe')}${li(f.whetLake, 'Pap’s whetstone, dropped by the lake', 'A clue dropped on the robbers’ trail')}${li(f.load?.skillet, 'The cabin cleaned out, down to the skillet', 'The cabin cleaned out of everything worth a cent')}</p>`, [['onward', 'On to Jackson’s Island', () => start(true)], ['quit', 'Title screen', () => title()]], true);
+    else card(`<h2>Gone down the river, both of them.</h2><p>Worth doing: ${touches2(f)} of 3${li(f.fortune, 'Heard how Jim made and lost his fortune', 'A story of Jim’s, some rainy night')}${li(f.owned, 'Owned up to Jim about the snake', 'The truth about the snake')}${li(f.girlish === 3, 'Threaded, threw and caught like a girl', 'Three things a girl does differently')}</p><p>Next: the wreck of the Walter Scott.</p>`, [['again', 'Play the island again', () => { game.store(islandStart()); start(true); }], ['quit', 'Title screen', () => title()]], true);
   };
 
   // Behind the title: the river by moonlight.
