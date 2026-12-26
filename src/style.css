@@ -2,7 +2,7 @@
 :root { --ink: #15100f; --bark: #2b1f1b; --bark2: #3d2c24; --straw: #e9cf8e; --bone: #f3ead2; --dim: #b39a72; --red: #c4553c; }
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
-html, body { height: 100%; background: var(--ink); color: var(--bone); font-family: Pixelify, ui-monospace, monospace; overflow: hidden; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+html, body { height: 100%; background: var(--ink); color: var(--bone); font-family: Pixelify, ui-monospace, monospace; font-variant-ligatures: none; overflow: hidden; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
 body { display: grid; place-items: center; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; border-radius: 0; }
 button:focus-visible { outline: 2px solid var(--straw); outline-offset: -2px; }
@@ -39,6 +39,8 @@ button:focus-visible { outline: 2px solid var(--straw); outline-offset: -2px; }
 #card h2 { font-size: max(20px, calc(12 * var(--s))); font-weight: 400; color: var(--straw); margin-bottom: calc(3 * var(--s)); }
 #card p { line-height: 1.3; margin-bottom: calc(5 * var(--s)); }
 #card .go { display: block; min-height: calc(13 * var(--s)); padding: calc(1.5 * var(--s)) 0; color: var(--bone); text-align: left; } #card .go:hover, #card .go:focus-visible { color: var(--straw); }
+#card .go:disabled { color: var(--dim); text-decoration: line-through; cursor: default; }
+#card h2:focus { outline: none; } #card .quote { color: var(--straw); } #card .no { color: #ff9d86; }
 #card .go::before { content: '▸ '; color: var(--red); }
 .tall #game { height: 100%; display: flex; flex-direction: column; }
 .tall #stage { flex: none; margin-top: max(0px, 6vh); }
@@ -47,4 +49,5 @@ button:focus-visible { outline: 2px solid var(--straw); outline-offset: -2px; }
 .tall #verbs { gap: 5px; padding: 6px; } .tall #bag { padding: 6px; align-items: flex-start; } .tall #items { grid-template: repeat(2, 64px) / repeat(5, 1fr); } .tall .item canvas { width: 56px; height: 44px; }
 .tall #bag > button { width: 40px; height: 128px; } .tall .choice { max-height: 74px; } .tall #choices { padding: 12px; }
 .tall #overlay { background: linear-gradient(rgba(10, 8, 14, .25), rgba(10, 8, 14, .9) 45%); align-items: end; padding-bottom: 8vh; }
+@media (pointer: coarse) { #card .go { min-height: 36px; } .tall #card .go { min-height: 44px; } }   /* a slip of the thumb must not cost a first try */
 @media (prefers-reduced-motion: reduce) { .item.fresh canvas { animation: none; } }

@@ -13,13 +13,15 @@ Open `dist/index.html` in a browser. It is one file and works offline.
 | `npm run dev` | Serve at http://127.0.0.1:5173 and rebuild on every reload |
 | `npm run build` | Write `dist/index.html` |
 | `npm run art` | Repaint all pictures into `src/assets` (Python, Pillow, NumPy) |
-| `npm test` | Check scene data and let 200 random players finish each chapter |
+| `npm test` | Check scene data and book quotes, and let 200 random players finish each chapter |
 | `npm run playtest` | Play each chapter twice with real mouse clicks |
 
 ## Where things are
 - `src/engine`: movement, verbs, inventory, saves, sound. Knows nothing about the story.
 - `src/scenes`: one file per place. Pictures, clickable spots, and what each verb does there.
 - `src/story`: scripted events, items, and the ordered plan behind the Think hints.
+- `src/story/book-talk.js`: Huck's questions about the book, asked after each chapter. Quotes are checked against `docs/book.txt`.
+- `docs/GDD.md`: what the game is meant to be, with a note for each feature.
 - `tools/art`: the painting code. Each scene has its own file with a background and movable pieces.
 
 To add a scene: paint it in `tools/art`, add it to `SCENES` in `tools/art/build.py`, describe it in

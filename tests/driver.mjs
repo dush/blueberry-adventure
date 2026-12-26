@@ -3,6 +3,7 @@
 import { chromium } from 'playwright';
 import { existsSync, mkdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { TALKS, covers, tally } from '../src/story/book-talk.js';
 
 export async function open({ viewport = { width: 1280, height: 800 }, speed = 40, touch = false, shots, dpr = 1 } = {}) {
   const chrome = '/usr/bin/google-chrome';
@@ -75,4 +76,19 @@ export async function island(d, best) {
   if (!best) { await d.do('use', 'canoe'); await d.expect('scene', 'shore'); }
   await d.do('take', 'limb'); await d.use('limb', 'camp'); await d.use('lantern', 'camp'); await d.expect('f.decoy'); await d.shot('32-fire'); await d.do('use', 'canoe'); await d.expect('f.phase', 'i_run'); await d.shot('33-run');
   await d.do('use', 'jim'); if (!best) await d.pick('after you'); await d.pick('after us'); await d.do('close', 'fire'); await d.expect('f.fireOut'); await d.verb('use'); await d.click('mouth');
+}
+
+// A whole book talk from its first card. miss: get every question wrong once before getting it right.
+export async function bookTalk(d, id, miss, shot) {
+  const { page } = d, t = TALKS[id], go = text => page.locator('#card .go', { hasText: text }).first().click();
+  if (!(await page.textContent('#card')).includes(covers(t))) throw new Error('the talk does not name its chapters');
+  await page.click('#b-start');
+  for (const [i, q] of t.questions.entries()) {
+    if (!(await page.textContent('#card')).includes(q.ask)) throw new Error(`expected question ${i + 1}: ${q.ask}`);
+    if (miss) { await go(q.answers[1]); if (!(await page.textContent('#card')).includes(`Look in chapter ${q.ch}`)) throw new Error('no chapter named'); if (!i) await d.shot(shot + '-wrong'); }
+    await go(q.answers[0]); if (!(await page.textContent('#card')).includes(q.quote)) throw new Error('no quote'); if (!i) await d.shot(shot + '-right');
+    await page.click('#b-next');
+  }
+  if (!(await page.textContent('#card')).includes(tally(miss ? 0 : t.questions.length, id).slice(1) + ' right first')) throw new Error('book talk score'); await d.shot(shot + '-last');
+  await page.click('#b-back');
 }

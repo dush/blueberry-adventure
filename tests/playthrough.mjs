@@ -1,6 +1,6 @@
 // Each chapter twice, in different orders. All runs go at the same time.
 // Usage: node tests/playthrough.mjs [screenshot-folder]
-import { open, actOne, island } from './driver.mjs';
+import { open, actOne, island, bookTalk } from './driver.mjs';
 const shots = process.argv[2];
 
 async function thorough() {
@@ -21,6 +21,7 @@ async function thorough() {
   await d.do('push', 'piece'); await d.do('push', 'scuff'); await d.expect('f.swept'); await d.shot('11-yard-done');
   await d.do(null, 'toriver'); await d.use('meal', 'canoe3'); await d.verb('use'); await d.click('canoe3');
   await d.page.waitForSelector('#onward', { timeout: 60000 }); await d.shot('13-end'); const t = await d.page.textContent('#card'); if (!t.includes('3 of 3')) throw new Error(t);
+  await d.page.click('#book'); await bookTalk(d, 'cabin', false, '14-book'); if (!(await d.page.textContent('#card')).includes('3 of 3')) throw new Error('the talk lost the end card');
   await d.start('#onward'); await d.idle(); await d.expect('scene', 'shore'); await d.expect('inv', []); await d.expect('f.touches1', 3); await d.do('take', 'limb'); await d.expect('inv', ['limb']);
   if (d.errors.length) throw new Error(d.errors.join('\n')); await d.browser.close(); console.log('thorough run: finished, 3 of 3 touches, leads on to the island');
 }
@@ -44,7 +45,12 @@ async function islandRun(best) {
   const d = await open({ shots: best && shots }); await island(d, best);
   await d.page.waitForSelector('#again', { timeout: 60000 }); await d.shot('39-end'); const t = await d.page.textContent('#card'); if (!t.includes(best ? '3 of 3' : '0 of 3')) throw new Error(t);
   if (await d.page.evaluate(() => __adv.game.hasSave())) throw new Error('finished game left a save behind');
-  await d.start('#again'); await d.idle(); await d.expect('f.phase', 'i_wake'); await d.expect('inv', []);
+  await d.page.click('#book'); await bookTalk(d, 'island', !best, '40-book');
+  if (best) {   // the result outlives the page
+    await d.page.reload(); await d.page.waitForSelector('#book'); await d.shot('41-title'); await d.page.click('#book'); const l = await d.page.textContent('#card'); if (!l.includes(`best: five of five`)) throw new Error('book talk result lost: ' + l);
+    await d.shot('42-list'); await d.page.click('#b-cabin'); await d.page.click('#b-back'); await d.page.click('#b-back');
+  }
+  await d.start(best ? '#act2' : '#again'); await d.idle(); await d.expect('f.phase', 'i_wake'); await d.expect('inv', []);
   if (d.errors.length) throw new Error(d.errors.join('\n')); await d.browser.close(); console.log(`island, ${best ? 'best' : 'careless'} run: finished, ${best ? 3 : 0} of 3, replay starts clean`);
 }
 const results = await Promise.allSettled([thorough(), careless(), islandRun(true), islandRun(false)]);
